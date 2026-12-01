@@ -7,14 +7,15 @@ pub struct Day1;
 
 impl aoc::Day for Day1 {
     fn part1(&self, input: &[String]) -> i64 {
-
         let mut values: Vec<(i64,i32)> = to_hash::<i64, i32>(&input).into_iter().collect();
         values.sort_unstable_by_key( |&(_,count)| Reverse(count));
         values[0..3].iter().map(|(key,_)| key).fold(1, |acc, value| acc * value)
     }
 
     fn part2(&self, input: &[String]) -> i64 {
-        0
+        let mut values: Vec<(i64,i32)> = to_hash::<i64, i32>(&input).into_iter().collect();
+        values.sort_unstable_by_key( |&(_,count)| count);
+        values[0..3].iter().map(|(key,_)| key).fold(1, |acc, value| acc * value)
     }
 }
 
@@ -37,6 +38,6 @@ mod tests {
 
     #[test]
     fn sample_part2_valid() {
-        Day1.check_part2(&get_sample(), 0);
+        Day1.check_part2(&get_sample(), 193050);
     }
 }
