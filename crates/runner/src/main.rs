@@ -2,7 +2,30 @@ use aoc;
 use aoc::Day;
 use getopts::Options;
 use std::process;
+use std::time::Duration;
 use url::Url;
+
+fn update_runtimes(day: i32, part1_duration: Duration, part2_duration: Duration) {
+    let workspace_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap();
+    let runtimes_path = workspace_root.join("runtimes.json");
+
+    let mut runtimes: serde_json::Value = std::fs::read_to_string(&runtimes_path)
+        .ok()
+        .and_then(|contents| serde_json::from_str(&contents).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+
+    runtimes[format!("day{}", day)] = serde_json::json!({
+        "part1Duration": part1_duration.as_secs_f64(),
+        "part2Duration": part2_duration.as_secs_f64(),
+    });
+
+    let serialized = serde_json::to_string_pretty(&runtimes).unwrap();
+    std::fs::write(&runtimes_path, serialized).unwrap();
+}
 
 #[tokio::main]
 async fn main() {
@@ -77,13 +100,15 @@ async fn main() {
 
             let start_time = std::time::Instant::now();
             let part1 = solver.part1(&lines);
-            let duration = start_time.elapsed();
-            println!("Part 1: {} - {:?}", part1, duration);
+            let part1_duration = start_time.elapsed();
+            println!("Part 1: {} - {:?}", part1, part1_duration);
 
             let start_time = std::time::Instant::now();
             let part2 = solver.part2(&lines);
-            let duration = start_time.elapsed();
-            println!("Part 2: {} - {:?}", part2, duration);
+            let part2_duration = start_time.elapsed();
+            println!("Part 2: {} - {:?}", part2, part2_duration);
+
+            update_runtimes(day, part1_duration, part2_duration);
         }
         Err(e) => println!("Error: {}", e),
     }

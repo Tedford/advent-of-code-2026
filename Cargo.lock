@@ -1042,6 +1042,7 @@ dependencies = [
  "aoc",
  "day1",
  "getopts",
+ "serde_json",
  "tokio",
  "url",
 ]
